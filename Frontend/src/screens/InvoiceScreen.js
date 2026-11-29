@@ -40,6 +40,8 @@ export default function InvoiceScreen({ user, onBack, onInvoiceSaved, editingInv
   const [customerPhone, setCustomerPhone] = useState("");
   const [phoneSuggestions, setPhoneSuggestions] = useState([]);
   const [showPhoneSuggestions, setShowPhoneSuggestions] = useState(false);
+  const [selectedSpiceItem, setSelectedSpiceItem] = useState(null);
+  const [showPrinterHelpModal, setShowPrinterHelpModal] = useState(false);
   const [cart, setCart] = useState([]);
   const [paymentMode, setPaymentMode] = useState("UPI");
   const [orderSource, setOrderSource] = useState("COUNTER");
@@ -172,6 +174,7 @@ export default function InvoiceScreen({ user, onBack, onInvoiceSaved, editingInv
             parcelQuantity: Number(it.parcelQuantity || 0),
             unit: it.unit || "PCS",
             taxRate: Number(it.taxRate) || 0,
+            spiceLevel: it.spiceLevel || "Medium",
           }))
         );
       }
@@ -354,9 +357,17 @@ export default function InvoiceScreen({ user, onBack, onInvoiceSaved, editingInv
           taxRate: item.taxRate || 0,
           quantity: 1,
           parcelQuantity: defaultAllParcel ? 1 : 0,
+          spiceLevel: item.spiceLevel || "Medium",
         },
       ]);
     }
+  };
+
+  const updateItemSpiceLevel = (itemId, level) => {
+    setCart((prev) =>
+      prev.map((c) => (c._id === itemId ? { ...c, spiceLevel: level } : c))
+    );
+    setSelectedSpiceItem(null);
   };
 
   const removeItemFromCart = (itemId) => {
@@ -741,6 +752,7 @@ export default function InvoiceScreen({ user, onBack, onInvoiceSaved, editingInv
         parcelQuantity: c.parcelQuantity || 0,
         unit: c.unit,
         taxRate: c.taxRate,
+        spiceLevel: c.spiceLevel || "Medium",
       })),
     };
 
@@ -871,7 +883,14 @@ export default function InvoiceScreen({ user, onBack, onInvoiceSaved, editingInv
       const opts = { paperWidth: "2inch", invoiceStyle: user?.invoiceStyle || billFormatOptions?.invoiceStyle || "modern_zudio", ...billFormatOptions };
       const res = await printBill(createdInvoice, storeData, opts, target);
       if (res && !res.success) {
-        Alert.alert("Print Notice", res.error || "Could not print. Please check printer connection or print spooler.");
+        Alert.alert(
+          "Printer Notice",
+          res.error || "Could not connect to printer.",
+          [
+            { text: "Close", style: "cancel" },
+            { text: "Bluetooth Setup", onPress: () => setShowPrinterHelpModal(true) },
+          ]
+        );
       }
     } catch (err) {
       console.error("Print receipt error:", err);
@@ -1821,6 +1840,32 @@ export default function InvoiceScreen({ user, onBack, onInvoiceSaved, editingInv
                       <Text className="text-xs text-gray-500">
                         Rs. {c.sellingPrice} / {c.unit}
                       </Text>
+                      <TouchableOpacity
+                        onPress={() => setSelectedSpiceItem(c)}
+                        className={`px-1.5 py-0.5 rounded flex-row items-center border ${
+                          c.spiceLevel === "Extra Hot"
+                            ? "bg-rose-100 border-rose-300"
+                            : c.spiceLevel === "Spicy"
+                            ? "bg-red-100 border-red-300"
+                            : c.spiceLevel === "Mild"
+                            ? "bg-emerald-50 border-emerald-300"
+                            : c.spiceLevel === "Normal"
+                            ? "bg-gray-100 border-gray-300"
+                            : "bg-orange-50 border-orange-300"
+                        }`}
+                      >
+                        <Text className={`text-[10px] font-extrabold ${
+                          c.spiceLevel === "Extra Hot" || c.spiceLevel === "Spicy"
+                            ? "text-red-800"
+                            : c.spiceLevel === "Mild"
+                            ? "text-emerald-800"
+                            : c.spiceLevel === "Normal"
+                            ? "text-gray-700"
+                            : "text-orange-800"
+                        }`}>
+                          🌶️ {c.spiceLevel || "Medium"}
+                        </Text>
+                      </TouchableOpacity>
                       {(c.parcelQuantity || 0) > 0 ? (
                         <TouchableOpacity
                           onPress={() => setShowParcelModal(true)}
@@ -2274,7 +2319,7 @@ export default function InvoiceScreen({ user, onBack, onInvoiceSaved, editingInv
             <TouchableOpacity
               onPress={handlePrintReceipt}
               disabled={printingBill}
-              className="w-full bg-gray-900 py-3 rounded-xl flex-row items-center justify-center mb-3 shadow-sm active:bg-gray-800"
+              className="w-full bg-gray-900 py-3 rounded-xl flex-row items-center justify-center mb-2 shadow-sm active:bg-gray-800"
             >
               {printingBill ? (
                 <ActivityIndicator size="small" color="#60A5FA" />
@@ -2292,6 +2337,17 @@ export default function InvoiceScreen({ user, onBack, onInvoiceSaved, editingInv
                   </Text>
                 </>
               )}
+            </TouchableOpacity>
+
+            {/* Quick 1-tap Bluetooth Printer Setup & Pairing Helper Button */}
+            <TouchableOpacity
+              onPress={() => setShowPrinterHelpModal(true)}
+              className="w-full bg-blue-50 border border-blue-200 py-2 rounded-xl flex-row items-center justify-center mb-3"
+            >
+              <Ionicons name="bluetooth" size={14} color="#2563EB" />
+              <Text className="text-blue-700 font-bold text-[11px] ml-1.5">
+                Bluetooth Printer not connecting? Tap for 1-tap setup
+              </Text>
             </TouchableOpacity>
 
             {/* Next Bill / Done */}
@@ -2697,6 +2753,171 @@ export default function InvoiceScreen({ user, onBack, onInvoiceSaved, editingInv
           setPaymentMode("UPI");
         }}
       />
+
+      {/* ── Spice Level Selection Modal ── */}
+      <Modal
+        visible={!!selectedSpiceItem}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={() => setSelectedSpiceItem(null)}
+      >
+        <View style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "center", alignItems: "center", padding: 20 }}>
+          <View style={{ backgroundColor: "#FFFFFF", borderRadius: 20, width: "100%", maxWidth: 360, padding: 18, shadowColor: "#000", shadowOpacity: 0.2, shadowRadius: 10, elevation: 8 }}>
+            <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12, borderBottomWidth: 1, borderBottomColor: "#F3F4F6", paddingBottom: 10 }}>
+              <View style={{ flexDirection: "row", alignItems: "center", flex: 1, marginRight: 8 }}>
+                <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: "#FEE2E2", alignItems: "center", justifyContent: "center", marginRight: 8 }}>
+                  <Text style={{ fontSize: 16 }}>🌶️</Text>
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontSize: 14, fontWeight: "900", color: "#111827" }} numberOfLines={1}>
+                    {selectedSpiceItem?.name}
+                  </Text>
+                  <Text style={{ fontSize: 11, color: "#6B7280" }}>
+                    Select kitchen spice level for this dish
+                  </Text>
+                </View>
+              </View>
+              <TouchableOpacity onPress={() => setSelectedSpiceItem(null)} style={{ padding: 4 }}>
+                <Ionicons name="close" size={22} color="#6B7280" />
+              </TouchableOpacity>
+            </View>
+
+            <View style={{ gap: 8 }}>
+              {[
+                { id: "Normal", label: "Normal (Not Spicy)", icon: "⚪", desc: "No extra chilli / suitable for kids", color: "#F3F4F6", text: "#374151" },
+                { id: "Mild", label: "Mild Spicy 🌶️", icon: "🟢", desc: "Slight kick, very mild heat", color: "#ECFDF5", text: "#065F46" },
+                { id: "Medium", label: "Medium Spicy 🌶️🌶️", icon: "🟡", desc: "Standard restaurant spice (Default)", color: "#FFFBEB", text: "#92400E" },
+                { id: "Spicy", label: "Hot & Spicy 🌶️🌶️🌶️", icon: "🔴", desc: "Extra spicy, bold heat", color: "#FEF2F2", text: "#991B1B" },
+                { id: "Extra Hot", label: "Extra Hot 🔥🌶️", icon: "🔥", desc: "Chef's super spicy preparation", color: "#FFF1F2", text: "#9F1239" },
+              ].map((lvl) => {
+                const isSelected = (selectedSpiceItem?.spiceLevel || "Medium") === lvl.id;
+                return (
+                  <TouchableOpacity
+                    key={lvl.id}
+                    onPress={() => updateItemSpiceLevel(selectedSpiceItem._id, lvl.id)}
+                    style={{
+                      flexDirection: "row",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      padding: 12,
+                      borderRadius: 14,
+                      backgroundColor: isSelected ? lvl.color : "#F9FAFB",
+                      borderWidth: isSelected ? 2 : 1,
+                      borderColor: isSelected ? "#2563EB" : "#E5E7EB",
+                    }}
+                  >
+                    <View style={{ flexDirection: "row", alignItems: "center", flex: 1 }}>
+                      <Text style={{ fontSize: 18, marginRight: 10 }}>{lvl.icon}</Text>
+                      <View style={{ flex: 1 }}>
+                        <Text style={{ fontSize: 13, fontWeight: "800", color: lvl.text }}>
+                          {lvl.label}
+                        </Text>
+                        <Text style={{ fontSize: 10, color: "#6B7280" }}>
+                          {lvl.desc}
+                        </Text>
+                      </View>
+                    </View>
+                    {isSelected ? (
+                      <Ionicons name="checkmark-circle" size={20} color="#2563EB" />
+                    ) : null}
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      {/* ── Bluetooth Thermal Printer Connection Helper Modal ── */}
+      <Modal
+        visible={showPrinterHelpModal}
+        transparent={true}
+        animationType="slide"
+        onRequestClose={() => setShowPrinterHelpModal(false)}
+      >
+        <View style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.55)", justifyContent: isWide ? "center" : "flex-end", alignItems: isWide ? "center" : "stretch", padding: isWide ? 20 : 0 }}>
+          <View style={{ backgroundColor: "#FFFFFF", borderTopLeftRadius: 24, borderTopRightRadius: 24, borderBottomLeftRadius: isWide ? 24 : 0, borderBottomRightRadius: isWide ? 24 : 0, padding: 20, maxWidth: isWide ? 480 : undefined, width: "100%" }}>
+            <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+              <View style={{ flexDirection: "row", alignItems: "center" }}>
+                <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: "#DBEAFE", alignItems: "center", justifyContent: "center", marginRight: 10 }}>
+                  <Ionicons name="bluetooth" size={20} color="#2563EB" />
+                </View>
+                <View>
+                  <Text style={{ fontSize: 16, fontWeight: "900", color: "#111827" }}>
+                    Bluetooth Thermal Printer Setup
+                  </Text>
+                  <Text style={{ fontSize: 11, color: "#6B7280" }}>
+                    Connect VEER B41, Everycom, TVS & 58mm/80mm printers
+                  </Text>
+                </View>
+              </View>
+              <TouchableOpacity onPress={() => setShowPrinterHelpModal(false)} style={{ padding: 4 }}>
+                <Ionicons name="close" size={24} color="#6B7280" />
+              </TouchableOpacity>
+            </View>
+
+            <View style={{ backgroundColor: "#EFF6FF", borderWidth: 1, borderColor: "#BFDBFE", borderRadius: 14, padding: 12, marginBottom: 14 }}>
+              <Text style={{ fontSize: 12, fontWeight: "800", color: "#1E40AF", marginBottom: 4 }}>
+                Why Bluetooth Printers Need 1-Tap Driver:
+              </Text>
+              <Text style={{ fontSize: 11, color: "#1E3A8A", lineHeight: 18 }}>
+                Android's built-in print dialog only looks for Wi-Fi printers. Because thermal POS printers run on Bluetooth, installing the free RawBT Driver allows 1-tap instant printing directly to your paired Bluetooth printer with zero lag!
+              </Text>
+            </View>
+
+            <View style={{ gap: 10, marginBottom: 16 }}>
+              <View style={{ flexDirection: "row", alignItems: "flex-start" }}>
+                <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: "#2563EB", alignItems: "center", justifyContent: "center", marginRight: 10, marginTop: 1 }}>
+                  <Text style={{ color: "#FFFFFF", fontSize: 11, fontWeight: "900" }}>1</Text>
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontSize: 12, fontWeight: "800", color: "#111827" }}>Turn ON Printer & Pair in Bluetooth</Text>
+                  <Text style={{ fontSize: 11, color: "#6B7280" }}>Open phone Settings ➔ Bluetooth, scan & pair with your printer (PIN: 1234 or 0000).</Text>
+                </View>
+              </View>
+
+              <View style={{ flexDirection: "row", alignItems: "flex-start" }}>
+                <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: "#2563EB", alignItems: "center", justifyContent: "center", marginRight: 10, marginTop: 1 }}>
+                  <Text style={{ color: "#FFFFFF", fontSize: 11, fontWeight: "900" }}>2</Text>
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontSize: 12, fontWeight: "800", color: "#111827" }}>Install Free RawBT Driver (Play Store)</Text>
+                  <Text style={{ fontSize: 11, color: "#6B7280" }}>Select Bluetooth ➔ pick your paired printer in RawBT once.</Text>
+                </View>
+              </View>
+
+              <View style={{ flexDirection: "row", alignItems: "flex-start" }}>
+                <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: "#2563EB", alignItems: "center", justifyContent: "center", marginRight: 10, marginTop: 1 }}>
+                  <Text style={{ color: "#FFFFFF", fontSize: 11, fontWeight: "900" }}>3</Text>
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontSize: 12, fontWeight: "800", color: "#111827" }}>Print Anytime in 1 Tap!</Text>
+                  <Text style={{ fontSize: 11, color: "#6B7280" }}>Every time you tap "Print" in BillingApp, it prints directly to the printer in under 1 second.</Text>
+                </View>
+              </View>
+            </View>
+
+            <TouchableOpacity
+              onPress={() => Linking.openURL("https://play.google.com/store/apps/details?id=ru.a402d.rawbtprinter")}
+              style={{ backgroundColor: "#059669", borderRadius: 12, paddingVertical: 12, flexDirection: "row", alignItems: "center", justifyContent: "center", marginBottom: 10 }}
+            >
+              <Ionicons name="download-outline" size={18} color="#FFFFFF" style={{ marginRight: 8 }} />
+              <Text style={{ color: "#FFFFFF", fontWeight: "800", fontSize: 13 }}>Install Free Bluetooth Driver (RawBT)</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={() => {
+                setShowPrinterHelpModal(false);
+                handlePrintReceipt();
+              }}
+              style={{ backgroundColor: "#111827", borderRadius: 12, paddingVertical: 12, flexDirection: "row", alignItems: "center", justifyContent: "center" }}
+            >
+              <Ionicons name="print-outline" size={18} color="#FFFFFF" style={{ marginRight: 8 }} />
+              <Text style={{ color: "#FFFFFF", fontWeight: "800", fontSize: 13 }}>Try Printing Now</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }

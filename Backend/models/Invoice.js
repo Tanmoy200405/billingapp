@@ -40,6 +40,16 @@ const invoiceItemSchema = new mongoose.Schema({
     type: Number,
     required: true,
   },
+  spiceLevel: {
+    type: String,
+    default: "",
+    trim: true,
+  },
+  notes: {
+    type: String,
+    default: "",
+    trim: true,
+  },
 });
 
 const invoiceSchema = new mongoose.Schema(

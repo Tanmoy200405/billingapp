@@ -676,6 +676,8 @@ router.post("/", async (req, res) => {
         taxRate,
         discountPercent: it.discountPercent || 0,
         total: lineTotal + lineTax,
+        spiceLevel: it.spiceLevel || "",
+        notes: it.notes || "",
       });
 
       const matchedDbItem = validItemId ? dbItemMap.get(validItemId.toString()) : null;
@@ -1182,6 +1184,8 @@ router.put("/:id", async (req, res) => {
         taxRate,
         discountPercent: it.discountPercent || 0,
         total: lineTotal + lineTax,
+        spiceLevel: it.spiceLevel || "",
+        notes: it.notes || "",
       });
       if (validItemId) {
         newStockOps.push({

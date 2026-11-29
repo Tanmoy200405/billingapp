@@ -378,8 +378,9 @@ function buildCustomerReceiptCard(invoice, storeInfo = {}, options = {}, copyTit
     const rate = it.sellingPrice || it.rate || 0;
     const total = it.total || qty * rate;
     const hsnText = invoiceStyle === "gst_detailed" && it.hsnCode ? `<div style="font-size:9px;color:#64748B;">HSN: ${it.hsnCode}</div>` : "";
+    const spiceText = it.spiceLevel ? `<div style="font-size:9px;color:#DC2626;font-weight:700;">🌶️ ${it.spiceLevel}</div>` : "";
     return `<tr>
-      <td style="padding:3px 0;word-break:break-word;max-width:${isNarrow ? "110px" : "220px"}">${name}${parcelTag}${hsnText}</td>
+      <td style="padding:3px 0;word-break:break-word;max-width:${isNarrow ? "110px" : "220px"}">${name}${spiceText}${parcelTag}${hsnText}</td>
       <td style="padding:3px 4px;text-align:center">${qty}</td>
       <td style="padding:3px 4px;text-align:right">${rate}</td>
       <td style="padding:3px 0;text-align:right;font-weight:700">${total}</td>
@@ -520,9 +521,16 @@ function buildCookerReceiptCard(invoice, storeInfo = {}, options = {}) {
       pQty > 0
         ? `<div style="font-size:11px;font-weight:900;color:#059669;">${parcelNoteText}</div>`
         : `<div style="font-size:10px;color:#475569;">[${bType === "salon" ? "IN-SALON" : bType === "retail" ? "IN-STORE" : "EAT HERE"}]</div>`;
+    const spiceNote = it.spiceLevel
+      ? `<div style="font-size:11px;font-weight:900;color:#DC2626;background:#FEE2E2;padding:2px 6px;border-radius:4px;display:inline-block;margin-top:2px;">🌶️ SPICE: ${String(it.spiceLevel).toUpperCase()}</div>`
+      : "";
     return `
       <tr>
-        <td style="padding:4px 0;font-size:13px;font-weight:700;word-break:break-word">${idx + 1}. ${it.name}${parcelNote}</td>
+        <td style="padding:4px 0;font-size:13px;font-weight:700;word-break:break-word">
+          ${idx + 1}. ${it.name}
+          ${spiceNote}
+          ${parcelNote}
+        </td>
         <td style="padding:4px 0;text-align:right;font-size:16px;font-weight:900">x ${qty}</td>
       </tr>
     `;
@@ -703,8 +711,27 @@ export async function printBill(invoice, storeInfo = {}, options = {}, mode = "a
       if (win) setTimeout(() => { try { win.print(); } catch (e) { } }, 800);
       return { success: true };
     }
+
+    if (Platform.OS === "android") {
+      try {
+        const canRawbt = await Linking.canOpenURL("rawbt:").catch(() => false);
+        if (canRawbt) {
+          let b64 = "";
+          try {
+            b64 = btoa(unescape(encodeURIComponent(html)));
+          } catch {
+            b64 = encodeURIComponent(html);
+          }
+          await Linking.openURL(`rawbt:data:text/html;base64,${b64}`);
+          return { success: true, method: "rawbt" };
+        }
+      } catch (rawErr) {
+        console.warn("RawBT check notice:", rawErr.message);
+      }
+    }
+
     await Print.printAsync({ html });
-    return { success: true };
+    return { success: true, method: "system" };
   } catch (err) {
     console.error("printBill error:", err);
     return { success: false, error: err.message || "Failed to print receipt" };
