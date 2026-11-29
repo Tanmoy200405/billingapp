@@ -1,4 +1,6 @@
 import { Platform, Linking, Alert } from "react-native";
+import * as FileSystem from "expo-file-system/legacy";
+import * as Sharing from "expo-sharing";
 import { getAuthToken, loadStoredToken } from "../config/api";
 
 export async function downloadReportFile(url, fileName = "Report.pdf", mimeType = "application/pdf") {
@@ -44,10 +46,8 @@ export async function downloadReportFile(url, fileName = "Report.pdf", mimeType 
   }
 
   try {
-    const FileSystem = await import("expo-file-system/legacy");
-    const Sharing = await import("expo-sharing");
-
-    const targetUri = `${FileSystem.documentDirectory}${fileName}`;
+    const docDir = FileSystem?.documentDirectory || FileSystem?.cacheDirectory || "";
+    const targetUri = `${docDir}${fileName}`;
 
     const downloadResult = await FileSystem.downloadAsync(authUrl, targetUri, {
       headers: token ? { Authorization: `Bearer ${token}` } : {},
@@ -57,7 +57,7 @@ export async function downloadReportFile(url, fileName = "Report.pdf", mimeType 
       throw new Error(`Server returned HTTP ${downloadResult.status}`);
     }
 
-    const isAvailable = await Sharing.isAvailableAsync();
+    const isAvailable = await Sharing.isAvailableAsync().catch(() => false);
     if (isAvailable) {
       await Sharing.shareAsync(downloadResult.uri, {
         mimeType,

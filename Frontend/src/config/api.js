@@ -1,4 +1,5 @@
 import { Platform } from "react-native";
+import * as FileSystem from "expo-file-system/legacy";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { setCachedData, clearAllLocalCache } from "../utils/localCache";
 
@@ -314,7 +315,6 @@ const uploadPdfFile = async (endpoint, fileOrUri) => {
       return data;
     }
 
-    const FileSystem = await import("expo-file-system/legacy");
     const uploadResult = await FileSystem.uploadAsync(url, fileOrUri, {
       httpMethod: "POST",
       uploadType: FileSystem.FileSystemUploadType.BINARY_CONTENT,

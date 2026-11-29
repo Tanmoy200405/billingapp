@@ -1,4 +1,6 @@
 import { Platform } from "react-native";
+import * as Print from "expo-print";
+import * as Sharing from "expo-sharing";
 
 export const CATALOGUE_STYLES = [
   {
@@ -388,10 +390,8 @@ export async function shareCataloguePdf(items, storeInfo = {}, styleId = "modern
   }
 
   try {
-    const Print = await import("expo-print");
-    const Sharing = await import("expo-sharing");
     const { uri } = await Print.printToFileAsync({ html, base64: false });
-    const isAvailable = await Sharing.isAvailableAsync();
+    const isAvailable = await Sharing.isAvailableAsync().catch(() => false);
     if (isAvailable) {
       await Sharing.shareAsync(uri, {
         mimeType: "application/pdf",

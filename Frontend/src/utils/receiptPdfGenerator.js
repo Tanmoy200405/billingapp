@@ -1,4 +1,7 @@
 import { Platform, Linking } from "react-native";
+import * as FileSystem from "expo-file-system/legacy";
+import * as Sharing from "expo-sharing";
+import * as Print from "expo-print";
 import { getApiBaseUrl, getAuthToken, loadStoredToken } from "../config/api";
 
 export const INVOICE_STYLES = [
@@ -86,10 +89,8 @@ export async function shareBackendPdf(invoice, fileName = null) {
   }
 
   try {
-    const FileSystem = await import("expo-file-system/legacy");
-    const Sharing = await import("expo-sharing");
-
-    const destUri = `${FileSystem.documentDirectory}${safeFileName}`;
+    const docDir = FileSystem?.documentDirectory || FileSystem?.cacheDirectory || "";
+    const destUri = `${docDir}${safeFileName}`;
 
     const downloadResult = await FileSystem.downloadAsync(pdfUrl, destUri, {
       headers: token ? { Authorization: `Bearer ${token}` } : {},
@@ -675,10 +676,8 @@ export async function shareBillAsPdf(invoice, storeInfo = {}, options = {}, mode
       return { success: true };
     }
 
-    const Print = await import("expo-print");
-    const Sharing = await import("expo-sharing");
     const { uri } = await Print.printToFileAsync({ html, base64: false });
-    const isAvailable = await Sharing.isAvailableAsync();
+    const isAvailable = await Sharing.isAvailableAsync().catch(() => false);
     if (isAvailable) {
       await Sharing.shareAsync(uri, {
         mimeType: "application/pdf",
@@ -704,7 +703,6 @@ export async function printBill(invoice, storeInfo = {}, options = {}, mode = "a
       if (win) setTimeout(() => { try { win.print(); } catch (e) { } }, 800);
       return { success: true };
     }
-    const Print = await import("expo-print");
     await Print.printAsync({ html });
     return { success: true };
   } catch (err) {

@@ -43,14 +43,12 @@ function formatSafeDate(val) {
 export default function ReportsScreen({ isActive = true, onOpenDrawer, onBack }) {
   const { isWide, headerTopPadding } = useResponsive();
   
-  // Clean top navigation: "overview" or "hub"
   const [activeTab, setActiveTab] = useState("overview");
   const [period, setPeriod] = useState("today");
   const [topDays, setTopDays] = useState(365);
   const [loading, setLoading] = useState(false);
   const [downloading, setDownloading] = useState(false);
 
-  // Cached overview data
   const [salesData, setSalesData] = useState(() => getMemoryCachedData("reports_sales_today") || null);
   const [inventoryItems, setInventoryItems] = useState(() => {
     const c = getMemoryCachedData("items_all");
@@ -70,18 +68,15 @@ export default function ReportsScreen({ isActive = true, onOpenDrawer, onBack })
   });
   const [selectedInvoice, setSelectedInvoice] = useState(null);
 
-  // Reports Directory Hub State
   const [hubSearch, setHubSearch] = useState("");
   const [hubPeriod, setHubPeriod] = useState("today");
-  const [expandedCategory, setExpandedCategory] = useState("sales"); // default expand 1st category
+  const [expandedCategory, setExpandedCategory] = useState("sales");
 
-  // Active Report Viewer Modal State
   const [activeReportModal, setActiveReportModal] = useState(null);
   const [reportResultData, setReportResultData] = useState(null);
   const [loadingReportRun, setLoadingReportRun] = useState(false);
   const [downloadingReport, setDownloadingReport] = useState(false);
 
-  // Category sales modal state
   const [showCategoryModal, setShowCategoryModal] = useState(false);
   const [loadingCategorySales, setLoadingCategorySales] = useState(false);
   const [categorySalesData, setCategorySalesData] = useState(null);
@@ -214,7 +209,6 @@ export default function ReportsScreen({ isActive = true, onOpenDrawer, onBack })
     }
   };
 
-  // Top 5 essential popular reports for quick access
   const POPULAR_REPORT_IDS = [
     "daily_sales_summary",
     "gstr1_summary",
@@ -224,7 +218,6 @@ export default function ReportsScreen({ isActive = true, onOpenDrawer, onBack })
   ];
   const popularReports = REPORTS_CATALOG.filter((r) => POPULAR_REPORT_IDS.includes(r.id));
 
-  // Filtered reports for search
   const isSearching = Boolean(hubSearch.trim());
   const searchResults = isSearching
     ? REPORTS_CATALOG.filter(

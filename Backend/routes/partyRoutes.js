@@ -779,10 +779,14 @@ router.get("/", async (req, res) => {
 
     if (search) {
       const searchRegex = new RegExp(search.trim(), "i");
-      filter.$or = [{ name: searchRegex }, { phone: searchRegex }];
+      filter.$or = [
+        { name: searchRegex },
+        { phone: searchRegex },
+        { whatsappNumber: searchRegex },
+      ];
     }
 
-    const fetchLimit = search ? 200 : (Number(req.query.limit) || 300);
+    const fetchLimit = search ? 150 : Math.min(500, Number(req.query.limit) || 200);
     const parties = await Party.find(filter)
       .sort({ isRegular: -1, visitCount: -1 })
       .limit(fetchLimit)

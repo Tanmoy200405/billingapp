@@ -28,20 +28,9 @@ import DynamicUpiQrModal from "../components/DynamicUpiQrModal";
 
 export default function InvoiceScreen({ user, onBack, onInvoiceSaved, editingInvoice, initialTable }) {
   const { isWide, isDesktop, posColumns, headerTopPadding } = useResponsive();
-  const businessType = user?.businessType || "restaurant";
-  const slipTitle =
-    businessType === "salon"
-      ? "SLIP"
-      : businessType === "retail" || businessType === "general"
-      ? "SLIP"
-      : "KOT";
-  const addItemLabel =
-    businessType === "salon"
-      ? "+ Service"
-      : businessType === "retail"
-      ? "+ Product"
-      : "+ Item";
-  // Step 1: "items" (first select items) | Step 2: "invoice" (customer & payment)
+  const businessType = "restaurant";
+  const slipTitle = "KOT";
+  const addItemLabel = "+ Item";
   const [currentStep, setCurrentStep] = useState("items");
 
   const [parties, setParties] = useState(() => getMemoryCachedData("parties_customers") || getMemoryCachedData("parties_all") || []);
@@ -49,6 +38,8 @@ export default function InvoiceScreen({ user, onBack, onInvoiceSaved, editingInv
   const [selectedParty, setSelectedParty] = useState(null);
   const [customerName, setCustomerName] = useState("Walk-in Customer");
   const [customerPhone, setCustomerPhone] = useState("");
+  const [phoneSuggestions, setPhoneSuggestions] = useState([]);
+  const [showPhoneSuggestions, setShowPhoneSuggestions] = useState(false);
   const [cart, setCart] = useState([]);
   const [paymentMode, setPaymentMode] = useState("UPI");
   const [orderSource, setOrderSource] = useState("COUNTER");
@@ -87,7 +78,6 @@ export default function InvoiceScreen({ user, onBack, onInvoiceSaved, editingInv
   const [quickItemCategory, setQuickItemCategory] = useState("General");
   const [savingQuickItem, setSavingQuickItem] = useState(false);
 
-  // Table & Dine-in States
   const [selectedTable, setSelectedTable] = useState(initialTable || null);
   const [selectedArea, setSelectedArea] = useState(null);
   const [paxCount, setPaxCount] = useState(initialTable?.pax ? String(initialTable.pax) : "2");
@@ -206,10 +196,8 @@ export default function InvoiceScreen({ user, onBack, onInvoiceSaved, editingInv
     }
   }, [editingInvoice]);
 
-  // Handle Android hardware back press cleanly
   useEffect(() => {
     const handleHardwareBack = () => {
-      // 1. If any modal is open, close modal
       if (showReceiptModal) {
         setShowReceiptModal(false);
         if (onInvoiceSaved) onInvoiceSaved();
@@ -241,13 +229,11 @@ export default function InvoiceScreen({ user, onBack, onInvoiceSaved, editingInv
         return true;
       }
 
-      // 2. If on "Finalize Invoice" step on mobile, step back to "Select Items" with selected items intact!
       if (!isWide && currentStep === "invoice") {
         setCurrentStep("items");
         return true;
       }
 
-      // 3. If on "items" step and cart has items, confirm before discarding
       if (cart.length > 0) {
         Alert.alert(
           "Discard Bill?",
@@ -264,7 +250,6 @@ export default function InvoiceScreen({ user, onBack, onInvoiceSaved, editingInv
         return true;
       }
 
-      // 4. Cart is empty, navigate back to dashboard
       onBack();
       return true;
     };
@@ -330,8 +315,8 @@ export default function InvoiceScreen({ user, onBack, onInvoiceSaved, editingInv
       })
       .catch((e) => console.warn("Failed to load items:", e.message));
 
-    // Load customer parties independently
-    api.parties.getAll("type=customer")
+    // Load customer parties independently with limit
+    api.parties.getAll("type=customer&limit=200")
       .then((pRes) => {
         if (pRes && pRes.success) {
           setParties(pRes.parties || []);
@@ -552,12 +537,23 @@ export default function InvoiceScreen({ user, onBack, onInvoiceSaved, editingInv
   const handlePhoneChange = (val) => {
     setCustomerPhone(val);
     const clean = val.replace(/[^0-9]/g, "");
-    if (clean.length >= 4) {
-      const matched = parties.find(
+    if (clean.length >= 2) {
+      const matches = (parties || [])
+        .filter((p) => {
+          const pPhone = (p.phone || "").replace(/[^0-9]/g, "");
+          const pWa = (p.whatsappNumber || "").replace(/[^0-9]/g, "");
+          return pPhone.includes(clean) || pWa.includes(clean);
+        })
+        .slice(0, 8);
+
+      setPhoneSuggestions(matches);
+      setShowPhoneSuggestions(matches.length > 0);
+
+      const matched = (parties || []).find(
         (p) =>
           (p.phone && p.phone.slice(-10) === clean.slice(-10)) ||
           (p.whatsappNumber && p.whatsappNumber.slice(-10) === clean.slice(-10)) ||
-          (p.phone && p.phone.includes(clean))
+          (p.phone && p.phone === clean)
       );
       if (matched) {
         setMatchedCustomer(matched);
@@ -570,13 +566,45 @@ export default function InvoiceScreen({ user, onBack, onInvoiceSaved, editingInv
         if (matched.assignedFreebie && !customFreebie) {
           setCustomFreebie(matched.assignedFreebie);
         }
-        return;
+      }
+    } else {
+      setPhoneSuggestions([]);
+      setShowPhoneSuggestions(false);
+      if (!selectedParty) {
+        setMatchedCustomer(null);
       }
     }
-    if (!selectedParty) {
-      setMatchedCustomer(null);
-    }
   };
+
+  const handleSelectSuggestedCustomer = (customer) => {
+    handleSelectParty(customer);
+    setShowPhoneSuggestions(false);
+  };
+
+  useEffect(() => {
+    const clean = (customerPhone || "").replace(/[^0-9]/g, "");
+    if (clean.length >= 3) {
+      const timer = setTimeout(() => {
+        api.parties
+          .getAll(`type=customer&search=${encodeURIComponent(clean)}&limit=8`)
+          .then((res) => {
+            if (res?.success && Array.isArray(res.parties) && res.parties.length > 0) {
+              setPhoneSuggestions((prev) => {
+                const map = new Map();
+                [...prev, ...res.parties].forEach((p) => {
+                  if (p._id) map.set(String(p._id), p);
+                });
+                const combined = Array.from(map.values()).slice(0, 8);
+                setShowPhoneSuggestions(combined.length > 0);
+                return combined;
+              });
+            }
+          })
+          .catch(() => {});
+      }, 300);
+      return () => clearTimeout(timer);
+    }
+  }, [customerPhone]);
 
   // Determine current active area and service charge rate
   const currentArea =
@@ -1129,13 +1157,7 @@ export default function InvoiceScreen({ user, onBack, onInvoiceSaved, editingInv
                 <Ionicons name="search" size={16} color="#9CA3AF" />
                 <TextInput
                   className="flex-1 ml-2 text-xs text-gray-900"
-                  placeholder={
-                    businessType === "salon"
-                      ? "Search service, product or code..."
-                      : businessType === "retail"
-                      ? "Search product, barcode..."
-                      : "Search item, food or barcode..."
-                  }
+                  placeholder="Search food items, dishes or barcode..."
                   value={itemSearch}
                   onChangeText={setItemSearch}
                   autoFocus
@@ -1459,10 +1481,8 @@ export default function InvoiceScreen({ user, onBack, onInvoiceSaved, editingInv
                 onPress={() => {
                   if (cart.length === 0) {
                     showPosNotice(
-                      "Select Items",
-                      businessType === "salon"
-                        ? "Tap at least 1 service or product to continue"
-                        : "Tap at least 1 item to continue"
+                      "Select Food Items",
+                      "Tap at least 1 food item or dish to continue"
                     );
                     return;
                   }
@@ -1578,18 +1598,114 @@ export default function InvoiceScreen({ user, onBack, onInvoiceSaved, editingInv
                 />
               </View>
 
-              <View className="mb-2">
-                <Text className="text-xs font-bold text-gray-700 mb-1">
-                  Customer WhatsApp / Phone Number
-                </Text>
+              <View className="mb-2 relative" style={{ zIndex: 50 }}>
+                <View className="flex-row items-center justify-between mb-1">
+                  <Text className="text-xs font-bold text-gray-700">
+                    Customer WhatsApp / Phone Number
+                  </Text>
+                  {customerPhone ? (
+                    <TouchableOpacity
+                      onPress={() => {
+                        setCustomerPhone("");
+                        setPhoneSuggestions([]);
+                        setShowPhoneSuggestions(false);
+                        if (!selectedParty) {
+                          setMatchedCustomer(null);
+                          setCustomerName("Walk-in Customer");
+                        }
+                      }}
+                      className="px-1.5 py-0.5 rounded bg-gray-200"
+                    >
+                      <Text className="text-[10px] text-gray-600 font-bold">Clear</Text>
+                    </TouchableOpacity>
+                  ) : null}
+                </View>
                 <TextInput
                   className="bg-gray-100 border border-gray-300 rounded-xl px-3 py-2 text-sm text-gray-900"
-                  placeholder="10-digit mobile number for WhatsApp PDF bill"
+                  placeholder="Type 10-digit mobile number"
                   keyboardType="phone-pad"
                   value={customerPhone}
                   onChangeText={handlePhoneChange}
+                  onFocus={() => {
+                    if (phoneSuggestions.length > 0) setShowPhoneSuggestions(true);
+                  }}
                   maxLength={15}
                 />
+
+                {/* Suggestions dropdown for previous visiting customer numbers */}
+                {showPhoneSuggestions && phoneSuggestions.length > 0 ? (
+                  <View
+                    style={{
+                      position: "absolute",
+                      top: 60,
+                      left: 0,
+                      right: 0,
+                      backgroundColor: "#FFFFFF",
+                      borderRadius: 14,
+                      borderWidth: 1.5,
+                      borderColor: "#93C5FD",
+                      shadowColor: "#000",
+                      shadowOffset: { width: 0, height: 4 },
+                      shadowOpacity: 0.15,
+                      shadowRadius: 8,
+                      elevation: 12,
+                      zIndex: 9999,
+                      maxHeight: 220,
+                      overflow: "hidden",
+                    }}
+                  >
+                    <View style={{ backgroundColor: "#EFF6FF", paddingHorizontal: 12, paddingVertical: 6, flexDirection: "row", justifyContent: "space-between", alignItems: "center", borderBottomWidth: 1, borderBottomColor: "#DBEAFE" }}>
+                      <Text style={{ fontSize: 11, fontWeight: "800", color: "#1E40AF" }}>
+                        Previous Customers ({phoneSuggestions.length})
+                      </Text>
+                      <TouchableOpacity onPress={() => setShowPhoneSuggestions(false)} style={{ padding: 2 }}>
+                        <Ionicons name="close-circle" size={16} color="#6B7280" />
+                      </TouchableOpacity>
+                    </View>
+                    <ScrollView keyboardShouldPersistTaps="handled" nestedScrollEnabled={true}>
+                      {phoneSuggestions.map((item) => {
+                        const dispPhone = item.phone || item.whatsappNumber || "No Phone";
+                        const isVip = item.isRegular || (item.visitCount || 0) >= 3;
+                        return (
+                          <TouchableOpacity
+                            key={item._id || dispPhone}
+                            onPress={() => handleSelectSuggestedCustomer(item)}
+                            style={{
+                              paddingHorizontal: 12,
+                              paddingVertical: 9,
+                              borderBottomWidth: 1,
+                              borderBottomColor: "#F3F4F6",
+                              flexDirection: "row",
+                              alignItems: "center",
+                              justifyContent: "space-between",
+                              backgroundColor: "#FFFFFF",
+                            }}
+                          >
+                            <View style={{ flex: 1, marginRight: 8 }}>
+                              <View style={{ flexDirection: "row", alignItems: "center" }}>
+                                <Ionicons name="call" size={12} color="#2563EB" style={{ marginRight: 6 }} />
+                                <Text style={{ fontSize: 13, fontWeight: "900", color: "#1E3A8A" }}>
+                                  {dispPhone}
+                                </Text>
+                                {isVip ? (
+                                  <View style={{ backgroundColor: "#DCFCE7", paddingHorizontal: 6, paddingVertical: 1, borderRadius: 6, marginLeft: 6 }}>
+                                    <Text style={{ fontSize: 9, fontWeight: "800", color: "#166534" }}>VIP</Text>
+                                  </View>
+                                ) : null}
+                              </View>
+                              <Text style={{ fontSize: 11, color: "#4B5563", marginTop: 1 }} numberOfLines={1}>
+                                {item.name || "Customer"} {item.visitCount ? `• ${item.visitCount} visits` : ""}
+                              </Text>
+                            </View>
+                            <View style={{ backgroundColor: "#DBEAFE", paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8 }}>
+                              <Text style={{ fontSize: 10, fontWeight: "800", color: "#1D4ED8" }}>Select</Text>
+                            </View>
+                          </TouchableOpacity>
+                        );
+                      })}
+                    </ScrollView>
+                  </View>
+                ) : null}
               </View>
 
               {/* Visit Count & Customer Profile Badge */}
@@ -1865,32 +1981,9 @@ export default function InvoiceScreen({ user, onBack, onInvoiceSaved, editingInv
 
               <View className="flex-row bg-gray-100 p-1 rounded-xl border border-gray-200">
                 {[
-                  {
-                    key: "both",
-                    label:
-                      businessType === "salon"
-                        ? "Both (Bill+Slip)"
-                        : businessType === "retail" || businessType === "general"
-                        ? "Both (Bill+Slip)"
-                        : "Both (Bill+KOT)",
-                    icon: "copy-outline",
-                  },
+                  { key: "both", label: "Both (Bill+KOT)", icon: "copy-outline" },
                   { key: "customer", label: "Customer", icon: "receipt-outline" },
-                  {
-                    key: "cooker",
-                    label:
-                      businessType === "salon"
-                        ? "Service Slip"
-                        : businessType === "retail" || businessType === "general"
-                        ? "Store Slip"
-                        : "Cooker KOT",
-                    icon:
-                      businessType === "salon"
-                        ? "cut-outline"
-                        : businessType === "retail" || businessType === "general"
-                        ? "newspaper-outline"
-                        : "restaurant-outline",
-                  },
+                  { key: "cooker", label: "Kitchen KOT", icon: "restaurant-outline" },
                   { key: "none", label: "No Print", icon: "close-circle-outline" },
                 ].map((t) => (
                   <TouchableOpacity
@@ -2142,32 +2235,9 @@ export default function InvoiceScreen({ user, onBack, onInvoiceSaved, editingInv
               </Text>
               <View className="flex-row bg-gray-100 p-1 rounded-xl border border-gray-200">
                 {[
-                  {
-                    key: "both",
-                    label:
-                      businessType === "salon"
-                        ? "Both (Cust+Slip)"
-                        : businessType === "retail" || businessType === "general"
-                        ? "Both (Cust+Slip)"
-                        : "Both (Cust+KOT)",
-                    icon: "copy-outline",
-                  },
+                  { key: "both", label: "Both (Bill+KOT)", icon: "copy-outline" },
                   { key: "customer", label: "Customer", icon: "receipt-outline" },
-                  {
-                    key: "cooker",
-                    label:
-                      businessType === "salon"
-                        ? "Service Slip"
-                        : businessType === "retail" || businessType === "general"
-                        ? "Store Slip"
-                        : "Cooker KOT",
-                    icon:
-                      businessType === "salon"
-                        ? "cut-outline"
-                        : businessType === "retail" || businessType === "general"
-                        ? "newspaper-outline"
-                        : "restaurant-outline",
-                  },
+                  { key: "cooker", label: "Kitchen KOT", icon: "restaurant-outline" },
                   { key: "none", label: "No Print", icon: "close-circle-outline" },
                 ].map((t) => (
                   <TouchableOpacity
@@ -2207,19 +2277,11 @@ export default function InvoiceScreen({ user, onBack, onInvoiceSaved, editingInv
                   <Ionicons name="print" size={18} color="#60A5FA" />
                   <Text className="text-white font-bold text-xs ml-2">
                     {printTarget === "both"
-                      ? businessType === "salon"
-                        ? "Print Both (Customer + Service Slip)"
-                        : businessType === "retail" || businessType === "general"
-                        ? "Print Both (Customer + Store Slip)"
-                        : "Print Both (2 Customer + 1 Cooker KOT)"
+                      ? "Print Both (Customer Bill + Kitchen KOT)"
                       : printTarget === "customer"
                         ? "Print Customer Copies Only"
                         : printTarget === "cooker"
-                          ? businessType === "salon"
-                            ? "Print Service Slip Only"
-                            : businessType === "retail" || businessType === "general"
-                            ? "Print Store Slip Only"
-                            : "Print Cooker KOT Slip Only"
+                          ? "Print Kitchen KOT Slip Only"
                           : "Thermal Print (Tap to Print)"}
                   </Text>
                 </>
@@ -2264,18 +2326,10 @@ export default function InvoiceScreen({ user, onBack, onInvoiceSaved, editingInv
                 </View>
                 <View>
                   <Text className="text-base font-extrabold text-gray-900">
-                    {businessType === "salon"
-                      ? "In-Salon & Retail Takeaway Split"
-                      : businessType === "retail" || businessType === "general"
-                      ? "In-Store & Carry/Delivery Split"
-                      : "Parcel & Dine-In Split"}
+                    Parcel & Dine-In Split
                   </Text>
                   <Text className="text-[11px] text-gray-500">
-                    {businessType === "salon"
-                      ? "Mark all items Retail Takeaway, or split per item (some Retail, some In-Salon)"
-                      : businessType === "retail" || businessType === "general"
-                      ? "Mark all items Carry/Delivery, or split per item (some Carry, some In-Store)"
-                      : "Mark all items Parcel, or split per item (some Parcel, some Eat Here)"}
+                    Mark all items Parcel, or split per dish (some Parcel, some Dine-In)
                   </Text>
                 </View>
               </View>
@@ -2300,11 +2354,7 @@ export default function InvoiceScreen({ user, onBack, onInvoiceSaved, editingInv
                       : "text-blue-800"
                   }`}
                 >
-                  {businessType === "salon"
-                    ? "All Retail Takeaway"
-                    : businessType === "retail" || businessType === "general"
-                    ? "All Carry / Delivery"
-                    : "Parcel All Items"}
+                  Parcel All Items
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
@@ -2320,11 +2370,7 @@ export default function InvoiceScreen({ user, onBack, onInvoiceSaved, editingInv
                     !defaultAllParcel && cartTotalParcelItems === 0 ? "text-white" : "text-gray-700"
                   }`}
                 >
-                  {businessType === "salon"
-                    ? "All In-Salon Services"
-                    : businessType === "retail" || businessType === "general"
-                    ? "All In-Store"
-                    : "Eat Here All (Dine-In)"}
+                  Dine-In All Items
                 </Text>
               </TouchableOpacity>
             </View>
