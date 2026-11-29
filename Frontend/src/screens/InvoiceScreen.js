@@ -1629,6 +1629,12 @@ export default function InvoiceScreen({ user, onBack, onInvoiceSaved, editingInv
                   onFocus={() => {
                     if (phoneSuggestions.length > 0) setShowPhoneSuggestions(true);
                   }}
+                  onSubmitEditing={() => {
+                    if (showPhoneSuggestions && phoneSuggestions.length > 0) {
+                      handleSelectSuggestedCustomer(phoneSuggestions[0]);
+                    }
+                  }}
+                  returnKeyType="done"
                   maxLength={15}
                 />
 

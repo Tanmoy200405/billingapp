@@ -42,7 +42,7 @@ function formatSafeDate(val) {
 
 export default function ReportsScreen({ isActive = true, onOpenDrawer, onBack }) {
   const { isWide, headerTopPadding } = useResponsive();
-  
+
   const [activeTab, setActiveTab] = useState("overview");
   const [period, setPeriod] = useState("today");
   const [topDays, setTopDays] = useState(365);
@@ -103,14 +103,14 @@ export default function ReportsScreen({ isActive = true, onOpenDrawer, onBack })
           setInventoryItems(r.items);
           setCachedData("items_all", r.items);
         }
-      }).catch(() => {});
+      }).catch(() => { });
 
       api.parties.getAll().then((r) => {
         if (r?.success && r.parties) {
           setParties(r.parties);
           setCachedData("parties_all", r.parties);
         }
-      }).catch(() => {});
+      }).catch(() => { });
 
       api.reports.getTopItems(`days=${topDays}`).then((r) => {
         if (r?.success) {
@@ -118,7 +118,7 @@ export default function ReportsScreen({ isActive = true, onOpenDrawer, onBack })
           if (Array.isArray(r.overallTop)) setOverallTopData(r.overallTop);
           setCachedData(`reports_topItems_${topDays}`, r);
         }
-      }).catch(() => {});
+      }).catch(() => { });
     } catch (e) {
       console.warn("Reports loadData notice:", e.message);
     } finally {
@@ -221,11 +221,11 @@ export default function ReportsScreen({ isActive = true, onOpenDrawer, onBack })
   const isSearching = Boolean(hubSearch.trim());
   const searchResults = isSearching
     ? REPORTS_CATALOG.filter(
-        (r) =>
-          r.title?.toLowerCase().includes(hubSearch.toLowerCase()) ||
-          r.description?.toLowerCase().includes(hubSearch.toLowerCase()) ||
-          r.category?.toLowerCase().includes(hubSearch.toLowerCase())
-      )
+      (r) =>
+        r.title?.toLowerCase().includes(hubSearch.toLowerCase()) ||
+        r.description?.toLowerCase().includes(hubSearch.toLowerCase()) ||
+        r.category?.toLowerCase().includes(hubSearch.toLowerCase())
+    )
     : [];
 
   return (
@@ -267,9 +267,8 @@ export default function ReportsScreen({ isActive = true, onOpenDrawer, onBack })
         <ResponsiveContainer maxWidth={1120} style={{ flexDirection: "row" }}>
           <TouchableOpacity
             onPress={() => setActiveTab("overview")}
-            className={`flex-1 py-2.5 rounded-xl items-center flex-row justify-center mx-1 transition-all ${
-              activeTab === "overview" ? "bg-blue-600 shadow-xs" : "bg-slate-100"
-            }`}
+            className={`flex-1 py-2.5 rounded-xl items-center flex-row justify-center mx-1 transition-all ${activeTab === "overview" ? "bg-blue-600 shadow-xs" : "bg-slate-100"
+              }`}
           >
             <Ionicons
               name="stats-chart"
@@ -277,9 +276,8 @@ export default function ReportsScreen({ isActive = true, onOpenDrawer, onBack })
               color={activeTab === "overview" ? "#FFFFFF" : "#64748B"}
             />
             <Text
-              className={`text-xs font-black ml-1.5 ${
-                activeTab === "overview" ? "text-white" : "text-slate-700"
-              }`}
+              className={`text-xs font-black ml-1.5 ${activeTab === "overview" ? "text-white" : "text-slate-700"
+                }`}
             >
               Overview & KPIs
             </Text>
@@ -287,9 +285,8 @@ export default function ReportsScreen({ isActive = true, onOpenDrawer, onBack })
 
           <TouchableOpacity
             onPress={() => setActiveTab("hub")}
-            className={`flex-1 py-2.5 rounded-xl items-center flex-row justify-center mx-1 transition-all ${
-              activeTab === "hub" ? "bg-blue-600 shadow-xs" : "bg-slate-100"
-            }`}
+            className={`flex-1 py-2.5 rounded-xl items-center flex-row justify-center mx-1 transition-all ${activeTab === "hub" ? "bg-blue-600 shadow-xs" : "bg-slate-100"
+              }`}
           >
             <Ionicons
               name="folder-open"
@@ -297,9 +294,8 @@ export default function ReportsScreen({ isActive = true, onOpenDrawer, onBack })
               color={activeTab === "hub" ? "#FFFFFF" : "#64748B"}
             />
             <Text
-              className={`text-xs font-black ml-1.5 ${
-                activeTab === "hub" ? "text-white" : "text-slate-700"
-              }`}
+              className={`text-xs font-black ml-1.5 ${activeTab === "hub" ? "text-white" : "text-slate-700"
+                }`}
             >
               All Reports (55+)
             </Text>
@@ -335,14 +331,12 @@ export default function ReportsScreen({ isActive = true, onOpenDrawer, onBack })
                     <TouchableOpacity
                       key={p.id}
                       onPress={() => setPeriod(p.id)}
-                      className={`flex-1 py-2 rounded-xl items-center justify-center ${
-                        isSelected ? "bg-blue-600 shadow-xs" : "bg-transparent"
-                      }`}
+                      className={`flex-1 py-2 rounded-xl items-center justify-center ${isSelected ? "bg-blue-600 shadow-xs" : "bg-transparent"
+                        }`}
                     >
                       <Text
-                        className={`text-xs font-bold ${
-                          isSelected ? "text-white" : "text-slate-600"
-                        }`}
+                        className={`text-xs font-bold ${isSelected ? "text-white" : "text-slate-600"
+                          }`}
                       >
                         {p.label}
                       </Text>
@@ -620,14 +614,12 @@ export default function ReportsScreen({ isActive = true, onOpenDrawer, onBack })
                       <TouchableOpacity
                         key={p.id}
                         onPress={() => setHubPeriod(p.id)}
-                        className={`flex-1 py-1.5 rounded-lg items-center justify-center ${
-                          isSelected ? "bg-slate-900" : "bg-slate-100"
-                        }`}
+                        className={`flex-1 py-1.5 rounded-lg items-center justify-center ${isSelected ? "bg-slate-900" : "bg-slate-100"
+                          }`}
                       >
                         <Text
-                          className={`text-[11px] font-bold ${
-                            isSelected ? "text-white" : "text-slate-600"
-                          }`}
+                          className={`text-[11px] font-bold ${isSelected ? "text-white" : "text-slate-600"
+                            }`}
                         >
                           {p.label}
                         </Text>
@@ -758,9 +750,8 @@ export default function ReportsScreen({ isActive = true, onOpenDrawer, onBack })
                         <TouchableOpacity
                           activeOpacity={0.8}
                           onPress={() => setExpandedCategory(isExpanded ? null : category.id)}
-                          className={`flex-row items-center justify-between p-3.5 ${
-                            isExpanded ? "bg-slate-50 border-b border-slate-200" : "bg-white"
-                          }`}
+                          className={`flex-row items-center justify-between p-3.5 ${isExpanded ? "bg-slate-50 border-b border-slate-200" : "bg-white"
+                            }`}
                         >
                           <View className="flex-row items-center flex-1">
                             <View className="w-8 h-8 rounded-xl bg-blue-50 items-center justify-center mr-2.5 border border-blue-100">
