@@ -733,53 +733,8 @@ export default function SettingsScreen({ user, onOpenDrawer, onBack, onLogout, o
                   className="bg-gray-100 border border-gray-300 rounded-xl px-4 py-2.5 text-sm font-semibold"
                   value={businessName}
                   onChangeText={setBusinessName}
-                  placeholder="e.g. Chai & More Bistro / Glamour Salon"
+                  placeholder="e.g. Royal Restaurant & Cafe"
                 />
-              </View>
-              <View className="mb-3">
-                <Text className="text-xs font-bold text-gray-700 mb-1">
-                  Business & Billing Category
-                </Text>
-                <Text className="text-[11px] text-gray-500 mb-2">
-                  Adapts billing terminology, slips, order formats, and inventory units.
-                </Text>
-                <View className="flex-row flex-wrap gap-2">
-                  {[
-                    { key: "restaurant", label: "Restaurant & Café", icon: "restaurant-outline", desc: "Dine-in, Parcel, Kitchen KOT" },
-                    { key: "salon", label: "Salon, Spa & Beauty", icon: "cut-outline", desc: "In-Salon Services, Job Slips, Retail" },
-                    { key: "retail", label: "Retail & Grocery Shop", icon: "cart-outline", desc: "In-Store, Carry / Delivery, Counter Copy" },
-                    { key: "general", label: "General & Services", icon: "briefcase-outline", desc: "Universal Invoicing, Work Slips" },
-                  ].map((cat) => (
-                    <TouchableOpacity
-                      key={cat.key}
-                      onPress={() => setBusinessType(cat.key)}
-                      style={{ flex: 1, minWidth: "46%" }}
-                      className={`p-2.5 rounded-xl border ${
-                        businessType === cat.key
-                          ? "bg-blue-50 border-blue-600 shadow-xs"
-                          : "bg-gray-50 border-gray-200"
-                      }`}
-                    >
-                      <View className="flex-row items-center mb-1">
-                        <Ionicons
-                          name={cat.icon}
-                          size={15}
-                          color={businessType === cat.key ? "#2563EB" : "#6B7280"}
-                        />
-                        <Text
-                          className={`text-xs font-extrabold ml-1.5 ${
-                            businessType === cat.key ? "text-blue-900" : "text-gray-800"
-                          }`}
-                        >
-                          {cat.label}
-                        </Text>
-                      </View>
-                      <Text className="text-[10px] text-gray-500 leading-tight">
-                        {cat.desc}
-                      </Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
               </View>
               <View className="mb-3">
                 <Text className="text-xs font-bold text-gray-700 mb-1">Registered Phone Number</Text>
@@ -1496,7 +1451,7 @@ export default function SettingsScreen({ user, onOpenDrawer, onBack, onLogout, o
                               How to enter in WhatsApp:
                             </Text>
                             <Text className="text-[10.5px] text-gray-600 leading-4">
-                              1. Open WhatsApp ➔ Linked Devices ➔ Link a Device{"\n"}
+                              1. Open WhatsApp -> Linked Devices -> Link a Device{"\n"}
                               2. Tap "Link with phone number instead" at the bottom{"\n"}
                               3. Type: <Text className="font-mono font-bold text-emerald-900">{pairingCode.replace("-", "")}</Text>
                             </Text>
@@ -1662,7 +1617,7 @@ export default function SettingsScreen({ user, onOpenDrawer, onBack, onLogout, o
                     {billShowGstin && (gstin || user?.gstin) ? <Text style={{ fontSize: 10, fontWeight: "700", color: "#0F172A", textAlign: "center" }}>GSTIN: {gstin || user.gstin}</Text> : null}
                     {billShowMapLocation && (googleMapLocation || user?.googleMapLocation) ? (
                       <Text style={{ fontSize: 9.5, color: "#2563EB", fontWeight: "700", textAlign: "center", marginTop: 2 }}>
-                        📍 Google Maps Location
+                        Google Maps Location
                       </Text>
                     ) : null}
                   </View>
@@ -1702,7 +1657,7 @@ export default function SettingsScreen({ user, onOpenDrawer, onBack, onLogout, o
               {previewTab === "both" && (
                 <View style={{ alignItems: "center", marginVertical: 6 }}>
                   <Text style={{ color: "#9CA3AF", fontSize: 10, letterSpacing: 2 }}>
-                    ✂ - - - - - - - - - - - - - - - - - - - - - ✂
+                    - - - - - - - - - - - - - - - - - - - - - -
                   </Text>
                 </View>
               )}

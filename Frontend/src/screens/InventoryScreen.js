@@ -883,7 +883,7 @@ export default function InventoryScreen({ user, isActive = true, onOpenDrawer, o
                                 {item.stock || 0} {item.unit || "PCS"}
                               </Text>
                               <Text className="text-[9px] text-slate-400">
-                                {(item.stock || 0) <= (item.lowStockThreshold || 5) ? "⚠️ Low Stock" : "In Stock"}
+                                {(item.stock || 0) <= (item.lowStockThreshold || 5) ? "Low Stock" : "In Stock"}
                               </Text>
                             </View>
                           </View>
@@ -896,7 +896,7 @@ export default function InventoryScreen({ user, isActive = true, onOpenDrawer, o
                             {item.recipe && item.recipe.length > 0 ? (
                               <View className="bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200">
                                 <Text className="text-[9.5px] font-black text-blue-700">
-                                  🍳 {item.recipe.length} Ingredients
+                                  {item.recipe.length} Ingredients
                                 </Text>
                               </View>
                             ) : null}
@@ -1046,7 +1046,7 @@ export default function InventoryScreen({ user, isActive = true, onOpenDrawer, o
                     </View>
 
                     <Text className="text-xs text-slate-700 font-semibold mb-2">
-                      📍 {trf.sourceName} ➔ {trf.destinationName}
+                      {trf.sourceName} -> {trf.destinationName}
                     </Text>
 
                     <View className="bg-slate-50 p-2.5 rounded-xl border border-slate-100 mb-2.5">

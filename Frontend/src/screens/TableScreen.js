@@ -628,18 +628,18 @@ export default function TableScreen({
                     </Text>
                     {table.customerName ? (
                       <Text className="text-[9px] font-semibold text-blue-700 mt-0.5" numberOfLines={1}>
-                        👤 {table.customerName}
+                        {table.customerName}
                       </Text>
                     ) : null}
                   </View>
                 ) : table.status === "RESERVED" ? (
                   <View className="my-2 bg-white/90 p-2 rounded-xl border border-amber-200">
                     <Text className="text-[11px] font-bold text-amber-900" numberOfLines={1}>
-                      👤 {table.reservationName || "Reserved"}
+                      {table.reservationName || "Reserved"}
                     </Text>
                     {table.reservationTime ? (
                       <Text className="text-[10px] font-medium text-amber-700">
-                        🕒 {table.reservationTime}
+                        {table.reservationTime}
                       </Text>
                     ) : null}
                   </View>

@@ -413,7 +413,7 @@ export default function DashboardScreen({
                 No sales recorded yet today
               </Text>
               <Text className="text-gray-400 text-center text-xs mt-1">
-                Recent transactions reset fresh daily. Past invoices are safely stored in Reports ➔ Sales.
+                Recent transactions reset fresh daily. Past invoices are safely stored in Reports -> Sales.
               </Text>
               <Text className="text-blue-600 font-bold text-xs mt-2">
                 Tap here or "+ Sale Invoice" below to create today's first bill!
@@ -472,7 +472,7 @@ export default function DashboardScreen({
                     </Text>
                     {tx.items && tx.items.length > 0 ? (
                       <Text className="text-xs text-blue-900 font-semibold mt-1" numberOfLines={2}>
-                        🛍️ {tx.items.map((it) => `${it.name || it.itemName} (x${it.quantity || it.qty || 1})`).join(", ")}
+                        {tx.items.map((it) => `${it.name || it.itemName} (x${it.quantity || it.qty || 1})`).join(", ")}
                       </Text>
                     ) : null}
                     <View className="flex-row items-center gap-1.5 mt-2">
@@ -717,7 +717,7 @@ export default function DashboardScreen({
               </Text>
               <Text className="text-xs text-blue-800 leading-5">
                 1. <Text className="font-bold">Turn ON</Text> your VEER B41 printer (power on).{"\n"}
-                2. Open phone <Text className="font-bold">Settings ➔ Bluetooth</Text>, scan & pair with <Text className="font-bold">B41</Text> (PIN is <Text className="font-bold">1234</Text> or <Text className="font-bold">0000</Text>).{"\n"}
+                2. Open phone <Text className="font-bold">Settings -> Bluetooth</Text>, scan & pair with <Text className="font-bold">B41</Text> (PIN is <Text className="font-bold">1234</Text> or <Text className="font-bold">0000</Text>).{"\n"}
                 3. Because VEER B41 uses Bluetooth (not Wi-Fi), install the free <Text className="font-bold">RawBT Driver</Text> below to stop "Searching for printers" and print in 1 tap!
               </Text>
             </View>

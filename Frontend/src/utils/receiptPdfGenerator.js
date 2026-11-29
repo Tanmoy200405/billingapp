@@ -378,7 +378,7 @@ function buildCustomerReceiptCard(invoice, storeInfo = {}, options = {}, copyTit
     const rate = it.sellingPrice || it.rate || 0;
     const total = it.total || qty * rate;
     const hsnText = invoiceStyle === "gst_detailed" && it.hsnCode ? `<div style="font-size:9px;color:#64748B;">HSN: ${it.hsnCode}</div>` : "";
-    const spiceText = it.spiceLevel ? `<div style="font-size:9px;color:#DC2626;font-weight:700;">🌶️ ${it.spiceLevel}</div>` : "";
+    const spiceText = it.spiceLevel ? `<div style="font-size:9px;color:#DC2626;font-weight:700;">[Spice: ${it.spiceLevel}]</div>` : "";
     return `<tr>
       <td style="padding:3px 0;word-break:break-word;max-width:${isNarrow ? "110px" : "220px"}">${name}${spiceText}${parcelTag}${hsnText}</td>
       <td style="padding:3px 4px;text-align:center">${qty}</td>
@@ -443,7 +443,7 @@ function buildCustomerReceiptCard(invoice, storeInfo = {}, options = {}, copyTit
 
   const mapUrl = (googleMapLocation || storeInfo?.googleMapLocation || options?.googleMapLocation || "").trim();
   const mapHtml = showGoogleMapLocation && mapUrl
-    ? `<div style="margin-top:2px;font-size:10px;"><a href="${mapUrl}" style="color:#2563EB;text-decoration:none;font-weight:700;">📍 Google Maps Location</a></div>`
+    ? `<div style="margin-top:2px;font-size:10px;"><a href="${mapUrl}" style="color:#2563EB;text-decoration:none;font-weight:700;">Google Maps Location</a></div>`
     : "";
 
   return `
@@ -487,7 +487,7 @@ function buildCustomerReceiptCard(invoice, storeInfo = {}, options = {}, copyTit
       <hr class="divider"/>
       <div class="footer">
         ${footerNote}
-        ${showGoogleMapLocation && mapUrl ? `<div style="margin-top:3px;font-size:9.5px;color:#2563EB;">📍 Find Us: <a href="${mapUrl}" style="color:#2563EB;text-decoration:underline;font-weight:700;">Google Maps Location</a></div>` : ""}
+        ${showGoogleMapLocation && mapUrl ? `<div style="margin-top:3px;font-size:9.5px;color:#2563EB;">Find Us: <a href="${mapUrl}" style="color:#2563EB;text-decoration:underline;font-weight:700;">Google Maps Location</a></div>` : ""}
       </div>
     </div>
   `;
@@ -522,7 +522,7 @@ function buildCookerReceiptCard(invoice, storeInfo = {}, options = {}) {
         ? `<div style="font-size:11px;font-weight:900;color:#059669;">${parcelNoteText}</div>`
         : `<div style="font-size:10px;color:#475569;">[${bType === "salon" ? "IN-SALON" : bType === "retail" ? "IN-STORE" : "EAT HERE"}]</div>`;
     const spiceNote = it.spiceLevel
-      ? `<div style="font-size:11px;font-weight:900;color:#DC2626;background:#FEE2E2;padding:2px 6px;border-radius:4px;display:inline-block;margin-top:2px;">🌶️ SPICE: ${String(it.spiceLevel).toUpperCase()}</div>`
+      ? `<div style="font-size:11px;font-weight:900;color:#DC2626;background:#FEE2E2;padding:2px 6px;border-radius:4px;display:inline-block;margin-top:2px;">SPICE: ${String(it.spiceLevel).toUpperCase()}</div>`
       : "";
     return `
       <tr>
@@ -633,17 +633,17 @@ export function buildReceiptHtml(invoice, storeInfo = {}, options = {}, mode = "
   } else if (mode === "customer") {
     bodyContent = `
       ${buildCustomerReceiptCard(invoice, storeInfo, options, "CUSTOMER COPY - 1")}
-      <div class="cut-line">✂ - - - - - - - - - - - - - - - - - - ✂</div>
+      <div class="cut-line">- - - - - - - - - - - - - - - - - - - -</div>
       <div class="page-break"></div>
       ${buildCustomerReceiptCard(invoice, storeInfo, options, "CUSTOMER COPY - 2")}
     `;
   } else {
     bodyContent = `
       ${buildCustomerReceiptCard(invoice, storeInfo, options, "CUSTOMER COPY - 1")}
-      <div class="cut-line">✂ - - - - - - - - - - - - - - - - - - ✂</div>
+      <div class="cut-line">- - - - - - - - - - - - - - - - - - - -</div>
       <div class="page-break"></div>
       ${buildCustomerReceiptCard(invoice, storeInfo, options, "CUSTOMER COPY - 2")}
-      <div class="cut-line">✂ - - - - - - - - - - - - - - - - - - ✂</div>
+      <div class="cut-line">- - - - - - - - - - - - - - - - - - - -</div>
       <div class="page-break"></div>
       ${buildCookerReceiptCard(invoice, storeInfo, options)}
     `;

@@ -476,7 +476,7 @@ export default function ReportsScreen({ isActive = true, onOpenDrawer, onBack })
                     onPress={handleOpenCategorySales}
                     className="bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-200 flex-row items-center"
                   >
-                    <Text className="text-[11px] font-bold text-blue-700">Category Breakdown ➔</Text>
+                    <Text className="text-[11px] font-bold text-blue-700">Category Breakdown</Text>
                   </TouchableOpacity>
                 </View>
 
@@ -990,7 +990,7 @@ export default function ReportsScreen({ isActive = true, onOpenDrawer, onBack })
                     <View style={{ padding: 10 }}>
                       {(day.categories || []).map((cat, cIdx) => (
                         <View key={cIdx} style={{ flexDirection: "row", justifyContent: "space-between", paddingVertical: 4 }}>
-                          <Text style={{ fontSize: 11, color: "#4B5563" }}>🏷️ {cat.category}</Text>
+                          <Text style={{ fontSize: 11, color: "#4B5563" }}>{cat.category}</Text>
                           <Text style={{ fontSize: 11, fontWeight: "700", color: "#111827" }}>Rs. {formatInr(cat.totalRevenue)}</Text>
                         </View>
                       ))}

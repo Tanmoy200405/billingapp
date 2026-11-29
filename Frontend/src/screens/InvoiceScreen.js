@@ -1039,7 +1039,7 @@ export default function InvoiceScreen({ user, onBack, onInvoiceSaved, editingInv
         </View>
       </View>
 
-      {/* 🍽️ RESTAURANT TABLE & DINE-IN BAR (Petpooja style) */}
+      {/* RESTAURANT TABLE & DINE-IN BAR (Petpooja style) */}
       <View
         style={{ backgroundColor: "#EFF6FF", borderColor: "#BFDBFE", borderBottomWidth: 1 }}
         className="px-3 py-2 flex-row items-center justify-between"
@@ -1798,12 +1798,12 @@ export default function InvoiceScreen({ user, onBack, onInvoiceSaved, editingInv
                 </View>
                 {appliedDiscountPercent > 0 ? (
                   <Text className="text-[11px] font-bold text-emerald-700">
-                    🎉 {appliedDiscountPercent}% Discount Applied (-Rs. {regularDiscountAmount})
+                    {appliedDiscountPercent}% Discount Applied (-Rs. {regularDiscountAmount})
                   </Text>
                 ) : null}
                 {customFreebie ? (
                   <Text className="text-[11px] font-bold text-blue-700 mt-0.5">
-                    🎁 Complimentary: {customFreebie}
+                    Complimentary: {customFreebie}
                   </Text>
                 ) : null}
               </View>
@@ -1863,7 +1863,7 @@ export default function InvoiceScreen({ user, onBack, onInvoiceSaved, editingInv
                             ? "text-gray-700"
                             : "text-orange-800"
                         }`}>
-                          🌶️ {c.spiceLevel || "Medium"}
+                          Spice: {c.spiceLevel || "Medium"}
                         </Text>
                       </TouchableOpacity>
                       {(c.parcelQuantity || 0) > 0 ? (
@@ -2273,7 +2273,7 @@ export default function InvoiceScreen({ user, onBack, onInvoiceSaved, editingInv
                 <>
                   <Ionicons name="document-attach" size={16} color="#FFFFFF" />
                   <Text className="text-white font-extrabold text-xs ml-2">
-                    📎 Share PDF Invoice (WhatsApp)
+                    Share PDF Invoice (WhatsApp)
                   </Text>
                 </>
               )}
@@ -2359,7 +2359,7 @@ export default function InvoiceScreen({ user, onBack, onInvoiceSaved, editingInv
                 }}
                 className="flex-1 bg-blue-600 py-2.5 rounded-xl items-center"
               >
-                <Text className="text-white font-bold text-xs">Start Next Bill ➔</Text>
+                <Text className="text-white font-bold text-xs">Start Next Bill</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -2766,7 +2766,7 @@ export default function InvoiceScreen({ user, onBack, onInvoiceSaved, editingInv
             <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12, borderBottomWidth: 1, borderBottomColor: "#F3F4F6", paddingBottom: 10 }}>
               <View style={{ flexDirection: "row", alignItems: "center", flex: 1, marginRight: 8 }}>
                 <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: "#FEE2E2", alignItems: "center", justifyContent: "center", marginRight: 8 }}>
-                  <Text style={{ fontSize: 16 }}>🌶️</Text>
+                  <Ionicons name="flame" size={18} color="#DC2626" />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={{ fontSize: 14, fontWeight: "900", color: "#111827" }} numberOfLines={1}>
@@ -2784,11 +2784,11 @@ export default function InvoiceScreen({ user, onBack, onInvoiceSaved, editingInv
 
             <View style={{ gap: 8 }}>
               {[
-                { id: "Normal", label: "Normal (Not Spicy)", icon: "⚪", desc: "No extra chilli / suitable for kids", color: "#F3F4F6", text: "#374151" },
-                { id: "Mild", label: "Mild Spicy 🌶️", icon: "🟢", desc: "Slight kick, very mild heat", color: "#ECFDF5", text: "#065F46" },
-                { id: "Medium", label: "Medium Spicy 🌶️🌶️", icon: "🟡", desc: "Standard restaurant spice (Default)", color: "#FFFBEB", text: "#92400E" },
-                { id: "Spicy", label: "Hot & Spicy 🌶️🌶️🌶️", icon: "🔴", desc: "Extra spicy, bold heat", color: "#FEF2F2", text: "#991B1B" },
-                { id: "Extra Hot", label: "Extra Hot 🔥🌶️", icon: "🔥", desc: "Chef's super spicy preparation", color: "#FFF1F2", text: "#9F1239" },
+                { id: "Normal", label: "Normal (Not Spicy)", desc: "No extra chilli / suitable for kids", color: "#F3F4F6", text: "#374151" },
+                { id: "Mild", label: "Mild Spicy", desc: "Slight kick, very mild heat", color: "#ECFDF5", text: "#065F46" },
+                { id: "Medium", label: "Medium Spicy", desc: "Standard restaurant spice (Default)", color: "#FFFBEB", text: "#92400E" },
+                { id: "Spicy", label: "Hot & Spicy", desc: "Extra spicy, bold heat", color: "#FEF2F2", text: "#991B1B" },
+                { id: "Extra Hot", label: "Extra Hot", desc: "Chef's super spicy preparation", color: "#FFF1F2", text: "#9F1239" },
               ].map((lvl) => {
                 const isSelected = (selectedSpiceItem?.spiceLevel || "Medium") === lvl.id;
                 return (
@@ -2807,7 +2807,7 @@ export default function InvoiceScreen({ user, onBack, onInvoiceSaved, editingInv
                     }}
                   >
                     <View style={{ flexDirection: "row", alignItems: "center", flex: 1 }}>
-                      <Text style={{ fontSize: 18, marginRight: 10 }}>{lvl.icon}</Text>
+                      <Ionicons name="flame" size={16} color={lvl.text} style={{ marginRight: 10 }} />
                       <View style={{ flex: 1 }}>
                         <Text style={{ fontSize: 13, fontWeight: "800", color: lvl.text }}>
                           {lvl.label}
@@ -2872,7 +2872,7 @@ export default function InvoiceScreen({ user, onBack, onInvoiceSaved, editingInv
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={{ fontSize: 12, fontWeight: "800", color: "#111827" }}>Turn ON Printer & Pair in Bluetooth</Text>
-                  <Text style={{ fontSize: 11, color: "#6B7280" }}>Open phone Settings ➔ Bluetooth, scan & pair with your printer (PIN: 1234 or 0000).</Text>
+                  <Text style={{ fontSize: 11, color: "#6B7280" }}>Open phone Settings -> Bluetooth, scan & pair with your printer (PIN: 1234 or 0000).</Text>
                 </View>
               </View>
 
@@ -2882,7 +2882,7 @@ export default function InvoiceScreen({ user, onBack, onInvoiceSaved, editingInv
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={{ fontSize: 12, fontWeight: "800", color: "#111827" }}>Install Free RawBT Driver (Play Store)</Text>
-                  <Text style={{ fontSize: 11, color: "#6B7280" }}>Select Bluetooth ➔ pick your paired printer in RawBT once.</Text>
+                  <Text style={{ fontSize: 11, color: "#6B7280" }}>Select Bluetooth -> pick your paired printer in RawBT once.</Text>
                 </View>
               </View>
 

@@ -47,7 +47,7 @@ export default function SideDrawerModal({
             </Text>
             {user?.address ? (
               <Text className="text-blue-100 text-[11px] text-center font-medium mt-0.5" numberOfLines={1}>
-                📍 {user.address}
+                {user.address}
               </Text>
             ) : null}
             <Text className="text-blue-100 text-xs font-semibold mt-1">

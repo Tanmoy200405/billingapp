@@ -780,7 +780,7 @@ export default function PartyScreen({ user, isActive = true, onProfileUpdated, o
                       )}
                     </View>
                     <Text className="text-xs text-slate-500 font-medium mt-1">
-                      📞 +91 {item.phone || item.whatsappNumber || "N/A"}
+                      +91 {item.phone || item.whatsappNumber || "N/A"}
                     </Text>
                   </View>
 
@@ -1189,7 +1189,7 @@ export default function PartyScreen({ user, isActive = true, onProfileUpdated, o
                 {/* Notice Info Box */}
                 <View className="bg-amber-50 p-3 rounded-2xl border border-amber-200 mb-4">
                   <Text className="text-xs font-bold text-amber-900 mb-1">
-                    🎯 How VIP Rules Work:
+                    How VIP Rules Work:
                   </Text>
                   <Text className="text-[11px] text-amber-800 leading-relaxed">
                     Set the minimum visits (e.g. 2 visits). All customers who reach this visit count automatically receive this discount & freebie at billing. If an individual customer has a custom perk set, their individual perk takes precedence.

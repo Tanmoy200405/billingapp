@@ -341,11 +341,11 @@ export function generateCatalogueHtml(items = [], storeInfo = {}, styleId = "mod
         ${logo ? `<img src="${logo}" style="width:64px; height:64px; border-radius:50%; object-fit:contain; margin-bottom:8px;" />` : ""}
         <div class="hero-title">${businessName}</div>
         <div class="hero-meta">
-          ${phone ? `📞 Order on WhatsApp: +${phone}` : ""}
-          ${email ? ` | ✉ ${email}` : ""}
+          ${phone ? `Order on WhatsApp: +${phone}` : ""}
+          ${email ? ` | ${email}` : ""}
           ${gstin ? ` | GSTIN: ${gstin}` : ""}
         </div>
-        ${address ? `<div class="hero-meta" style="font-size:11px; opacity:0.8; margin-top:3px;">📍 ${address}</div>` : ""}
+        ${address ? `<div class="hero-meta" style="font-size:11px; opacity:0.8; margin-top:3px;">${address}</div>` : ""}
       </div>
 
       <div class="content">
@@ -356,7 +356,7 @@ export function generateCatalogueHtml(items = [], storeInfo = {}, styleId = "mod
         <div style="font-weight:700; margin-bottom:4px;">Ready to place an order? Contact us directly!</div>
         <div style="font-size:11.5px; opacity:0.8;">Call or message on WhatsApp: +${phone}</div>
         <a class="order-btn" href="${orderUrl}">
-          📱 Tap to Order on WhatsApp
+          Tap to Order on WhatsApp
         </a>
       </div>
     </body>
