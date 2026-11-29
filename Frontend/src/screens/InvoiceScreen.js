@@ -313,25 +313,32 @@ export default function InvoiceScreen({ user, onBack, onInvoiceSaved, editingInv
       setItems(cachedItems);
     }
 
-    const [pRes, iRes] = await Promise.all([
-      api.parties.getAll("type=customer"),
-      api.items.getAll(),
-    ]);
-    if (pRes && pRes.success) {
-      setParties(pRes.parties || []);
-      setCachedData("parties_customers", pRes.parties || []);
-    }
-    if (iRes && iRes.success && Array.isArray(iRes.items)) {
-      const mergedItems = await applyOfflineItemOpsToList(iRes.items);
-      const sorted = [...mergedItems].sort((a, b) =>
-        String(a?.name || "").localeCompare(String(b?.name || ""), undefined, {
-          numeric: true,
-          sensitivity: "base",
-        })
-      );
-      setItems(sorted);
-      setCachedData("items_all", sorted);
-    }
+    // Load items independently - fast and resilient so parties never blocks food menu
+    api.items.getAll()
+      .then(async (iRes) => {
+        if (iRes && iRes.success && Array.isArray(iRes.items)) {
+          const mergedItems = await applyOfflineItemOpsToList(iRes.items);
+          const sorted = [...mergedItems].sort((a, b) =>
+            String(a?.name || "").localeCompare(String(b?.name || ""), undefined, {
+              numeric: true,
+              sensitivity: "base",
+            })
+          );
+          setItems(sorted);
+          setCachedData("items_all", sorted);
+        }
+      })
+      .catch((e) => console.warn("Failed to load items:", e.message));
+
+    // Load customer parties independently
+    api.parties.getAll("type=customer")
+      .then((pRes) => {
+        if (pRes && pRes.success) {
+          setParties(pRes.parties || []);
+          setCachedData("parties_customers", pRes.parties || []);
+        }
+      })
+      .catch((e) => console.warn("Failed to load parties:", e.message));
   };
 
   const addItemToCart = (item) => {

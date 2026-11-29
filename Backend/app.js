@@ -1,10 +1,12 @@
+import dotenv from "dotenv";
+dotenv.config();
+
 import express from "express";
 import cors from "cors";
 import compression from "compression";
 import cookieParser from "cookie-parser";
 import mongoose from "mongoose";
 
-import config from "./config/env.js";
 import connectDB from "./config/dbConnect.js";
 import authRoutes from "./routes/authRoutes.js";
 import partyRoutes from "./routes/partyRoutes.js";
@@ -60,7 +62,7 @@ app.get("/", (req, res) => {
   res.status(200).json({
     status: "online",
     service: "Bistromate Billing API",
-    version: config.appRelease.latestVersion,
+    version: process.env.APP_LATEST_VERSION || "1.2.4",
     timestamp: new Date().toISOString(),
   });
 });
@@ -73,7 +75,7 @@ app.get("/api/health", (req, res) => {
     database: {
       status: dbState,
       readyState: mongoose.connection.readyState,
-      hasUri: Boolean(config.database.uri),
+      hasUri: Boolean(process.env.MONGODB_URI),
     },
     awsMessaging: getAwsMessagingStatus(),
     uptime: process.uptime(),
@@ -82,16 +84,23 @@ app.get("/api/health", (req, res) => {
 });
 
 app.get("/api/download-apk", (req, res) => {
-  return res.redirect(302, config.appRelease.apkUrl);
+  return res.redirect(
+    302,
+    process.env.APP_APK_URL || "https://github.com/jayeetamajumdar15-dev/billingapp/raw/main/BillingApp-release.apk"
+  );
 });
 
 app.get("/api/app-version", (req, res) => {
   res.status(200).json({
     success: true,
-    latestVersion: config.appRelease.latestVersion,
-    minSupportedVersion: config.appRelease.minSupportedVersion,
-    apkUrl: config.appRelease.apkUrl,
-    releaseNotes: config.appRelease.releaseNotes,
+    latestVersion: process.env.APP_LATEST_VERSION || "1.2.4",
+    minSupportedVersion: process.env.APP_MIN_VERSION || "1.0.0",
+    apkUrl:
+      process.env.APP_APK_URL ||
+      "https://github.com/jayeetamajumdar15-dev/billingapp/raw/main/BillingApp-release.apk",
+    releaseNotes:
+      process.env.APP_RELEASE_NOTES ||
+      "Version 1.2.4: Fix party screen text overlap, fix inventory screen search and card text overlap, add Clear All Tables option and table delete buttons, and remove legacy predefined tables.",
     forceUpdate: false,
     timestamp: new Date().toISOString(),
   });
@@ -134,9 +143,10 @@ app.use((err, req, res, next) => {
   });
 });
 
-if (config.nodeEnv !== "test") {
-  app.listen(config.port, "0.0.0.0", () => {
-    console.log(`[Bistromate API] Server active on port ${config.port} (0.0.0.0)`);
+const PORT = parseInt(process.env.PORT, 10) || 5000;
+if (process.env.NODE_ENV !== "test") {
+  app.listen(PORT, "0.0.0.0", () => {
+    console.log(`[Bistromate API] Server active on port ${PORT} (0.0.0.0)`);
   });
 }
 

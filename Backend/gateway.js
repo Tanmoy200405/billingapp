@@ -1,15 +1,17 @@
 import http from "http";
-import config from "./config/env.js";
+import dotenv from "dotenv";
+dotenv.config();
+
 import app from "./app.js";
 import { getAwsMessagingStatus } from "./services/awsMessagingService.js";
 
-const PORT = config.port;
+const PORT = parseInt(process.env.PORT, 10) || 5000;
 
 const SERVICE_TARGETS = {
-  core: config.microservices.coreUrl,
-  billing: config.microservices.billingUrl,
-  reports: config.microservices.reportsUrl,
-  messaging: config.microservices.messagingUrl,
+  core: process.env.CORE_SERVICE_URL || "http://127.0.0.1:5001",
+  billing: process.env.BILLING_SERVICE_URL || "http://127.0.0.1:5002",
+  reports: process.env.REPORTS_SERVICE_URL || "http://127.0.0.1:5003",
+  messaging: process.env.MESSAGING_SERVICE_URL || "http://127.0.0.1:5004",
 };
 
 const keepAliveAgent = new http.Agent({
@@ -101,17 +103,25 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (urlPath === "/api/download-apk" && req.method === "GET") {
-    res.writeHead(302, { Location: config.appRelease.apkUrl });
+    res.writeHead(302, {
+      Location:
+        process.env.APP_APK_URL ||
+        "https://github.com/jayeetamajumdar15-dev/billingapp/raw/main/BillingApp-release.apk",
+    });
     return res.end();
   }
 
   if (urlPath === "/api/app-version" && req.method === "GET") {
     return sendJson(res, 200, {
       success: true,
-      latestVersion: config.appRelease.latestVersion,
-      minSupportedVersion: config.appRelease.minSupportedVersion,
-      apkUrl: config.appRelease.apkUrl,
-      releaseNotes: config.appRelease.releaseNotes,
+      latestVersion: process.env.APP_LATEST_VERSION || "1.2.4",
+      minSupportedVersion: process.env.APP_MIN_VERSION || "1.0.0",
+      apkUrl:
+        process.env.APP_APK_URL ||
+        "https://github.com/jayeetamajumdar15-dev/billingapp/raw/main/BillingApp-release.apk",
+      releaseNotes:
+        process.env.APP_RELEASE_NOTES ||
+        "Version 1.2.4: Fix party screen text overlap, fix inventory screen search and card text overlap, add Clear All Tables option and table delete buttons, and remove legacy predefined tables.",
       forceUpdate: false,
       timestamp: new Date().toISOString(),
     });
@@ -163,7 +173,7 @@ const server = http.createServer(async (req, res) => {
   req.pipe(proxyReq, { end: true });
 });
 
-if (config.nodeEnv !== "test") {
+if (process.env.NODE_ENV !== "test") {
   server.listen(PORT, "0.0.0.0", () => {
     console.log(`[API Gateway] Resilient router active on 0.0.0.0:${PORT}`);
   });

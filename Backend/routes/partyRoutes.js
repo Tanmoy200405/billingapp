@@ -782,8 +782,10 @@ router.get("/", async (req, res) => {
       filter.$or = [{ name: searchRegex }, { phone: searchRegex }];
     }
 
+    const fetchLimit = search ? 200 : (Number(req.query.limit) || 300);
     const parties = await Party.find(filter)
-      .sort({ isRegular: -1, visitCount: -1, lastVisitDate: -1, createdAt: -1 })
+      .sort({ isRegular: -1, visitCount: -1 })
+      .limit(fetchLimit)
       .lean();
 
     const responsePayload = {
